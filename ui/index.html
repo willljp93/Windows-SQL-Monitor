@@ -716,7 +716,18 @@
         delete bannerTimers[id];
       }
       el.className = 'banner ' + (ok ? 'ok' : 'err');
-      el.innerHTML = '<div><strong>' + esc(title) + '</strong><div style="margin-top:2px;">' + esc(detail) + '</div></div>';
+      var hasDetail = !!detail;
+      var detailId = id + '_detail';
+      var toggleId = id + '_toggle';
+
+      el.innerHTML = '<div style="flex:1; width:100%;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:' + (hasDetail ? 'pointer' : 'default') + ';" onclick="' + (hasDetail ? 'toggleBannerDetail(\'' + id + '\')' : '') + '">' +
+          '<strong>' + esc(title) + '</strong>' +
+          (hasDetail ? '<span id="' + toggleId + '" style="font-size:11px; font-weight:600; text-decoration:underline; flex-shrink:0;">▼ Ver detalle</span>' : '') +
+        '</div>' +
+        (hasDetail ? '<div id="' + detailId + '" style="margin-top:6px; display:none; font-size:11px; line-height:1.45; word-break:break-all;">' + esc(detail) + '</div>' : '') +
+      '</div>';
+
       var delay = typeof autoHideMs === 'number' ? autoHideMs : (ok ? 10000 : 0);
       if (delay > 0) {
         bannerTimers[id] = setTimeout(function() {
@@ -724,6 +735,16 @@
           if (target) target.className = 'banner hidden';
           delete bannerTimers[id];
         }, delay);
+      }
+    }
+
+    function toggleBannerDetail(id) {
+      var detailEl = document.getElementById(id + '_detail');
+      var toggleEl = document.getElementById(id + '_toggle');
+      if (detailEl && toggleEl) {
+        var isHidden = detailEl.style.display === 'none';
+        detailEl.style.display = isHidden ? 'block' : 'none';
+        toggleEl.textContent = isHidden ? '▲ Ocultar detalle' : '▼ Ver detalle';
       }
     }
 
